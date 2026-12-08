@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Performance | KAWACH</title>
+<meta name="description" content="ML model evaluation metrics — accuracy, precision, recall, F1-score, confusion matrix.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { font-family: "Inter", system-ui, sans-serif; }
+  .matrix-cell { border: 1px solid rgba(148,163,184,0.2); padding: 16px; text-align: center; }
+  .matrix-cell.highlight { background: rgba(56,189,248,0.15); }
+</style>
+</head>
+<body class="text-slate-200 bg-slate-950 antialiased">
+
+<button id="mobile-toggle" class="mobile-toggle" aria-label="Open menu"><i class="fa-bars"></i></button>
+<div class="overlay" id="overlay"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">K</div>
+    <div class="brand-text">KAWACH</div>
+  </div>
+  <ul class="nav">
+    <li><a href="dashboard.html"><i class="fa-chart-pie nav-icon"></i> Dashboard</a></li>
+    <li><a href="analysis.html"><i class="fa-magnifying-glass nav-icon"></i> Transaction Analysis</a></li>
+    <li><a href="history.html"><i class="fa-history nav-icon"></i> Transaction History</a></li>
+    <li><a href="analytics.html"><i class="fa-layer-group nav-icon"></i> Analytics</a></li>
+    <li><a href="model.html" class="active"><i class="fa-microchip nav-icon"></i> Model Performance</a></li>
+    <li><a href="index.html#security"><i class="fa-shield nav-icon"></i> Security Awareness</a></li>
+  </ul>
+</div>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Model Performance</h1>
+    <p>Evaluation of the trained fraud detection models on the synthetic demonstration dataset.</p>
+  </div>
+
+  <div id="alert-box" class="hidden"></div>
+
+  <!-- Selected model -->
+  <div class="card mb-8">
+    <div class="card-title">Selected model</div>
+    <div class="flex flex-col md:flex-row gap-6 items-start md:items-center">
+      <div>
+        <div class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Algorithm</div>
+        <div class="text-2xl font-bold text-white" id="m-model">—</div>
+      </div>
+      <div class="hidden md:block"></div>
+      <div class="flex gap-4">
+        <div class="p-4 rounded-xl border border-slate-700 bg-slate-900/50">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Training set</div>
+          <div class="font-mono text-lg" id="m-train">—</div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-700 bg-slate-900/50">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Testing set</div>
+          <div class="font-mono text-lg" id="m-test">—</div>
+        </div>
+      </div>
+    </div>
+    <p class="mt-4 text-xs text-slate-500" id="m-note"></p>
+  </div>
+
+  <!-- Metrics -->
+  <div class="stat-grid mb-8">
+    <div class="stat-card">
+      <div class="stat-label">Accuracy</div>
+      <div class="stat-value text-blue-400" id="m-acc">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Precision</div>
+      <div class="stat-value text-green-400" id="m-prec">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Recall</div>
+      <div class="stat-value text-amber-400" id="m-rec">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">F1-score</div>
+      <div class="stat-value text-purple-400" id="m-f1">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ROC-AUC</div>
+      <div class="stat-value text-cyan-400" id="m-auc">—</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Confusion matrix -->
+    <div class="card">
+      <div class="card-title">Confusion matrix</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-center">
+          <thead>
+            <tr>
+              <th></th>
+              <th class="matrix-cell">Predicted: Normal</th>
+              <th class="matrix-cell">Predicted: Fraud</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th class="matrix-cell text-left font-bold text-slate-300">Actual: Normal</th>
+              <td class="matrix-cell highlight" id="cm-tn">—</td>
+              <td class="matrix-cell" id="cm-fp">—</td>
+            </tr>
+            <tr>
+              <th class="matrix-cell text-left font-bold text-slate-300">Actual: Fraud</th>
+              <td class="matrix-cell" id="cm-fn">—</td>
+              <td class="matrix-cell highlight" id="cm-tp">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-slate-400">TN = true negatives, FP = false positives, FN = false negatives, TP = true positives.</p>
+    </div>
+
+    <!-- Model comparison -->
+    <div class="card">
+      <div class="card-title">Model comparison (all trained algorithms)</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr>
+              <th class="pb-3 text-slate-400 text-xs font-bold uppercase">Model</th>
+              <th class="pb-3 text-slate-400 text-xs font-bold uppercase">Accuracy</th>
+              <th class="pb-3 text-slate-400 text-xs font-bold uppercase">Precision</th>
+              <th class="pb-3 text-slate-400 text-xs font-bold uppercase">Recall</th>
+              <th class="pb-3 text-slate-400 text-xs font-bold uppercase">F1</th>
+              <th class="pb-3 text-slate-400 text-xs font-bold uppercase">ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody id="m-comparison"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 p-4 rounded-xl border border-slate-700 bg-amber-500/5 text-sm text-amber-200">
+    <i class="fa-triangle-exclamation mr-2"></i>
+    <strong>Important:</strong> These evaluation results are based on the <em>synthetic demonstration dataset</em>
+    (<code>kawach_upi_transactions_dataset.csv</code>, approx. 5,000 synthetic UPI records). They do not represent
+    actual bank-level fraud detection performance. Use for demonstration and learning purposes only.
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const $ = (id) => document.getElementById(id);
+  try {
+    const res = await fetch(`${KAWACH.API_BASE}/api/model-performance`);
+    if (!res.ok) throw new Error("Model performance unavailable");
+    const data = await res.json();
+
+    $("m-model").textContent = data.selected_model || "—";
+    $("m-train").textContent = data.training_size || "—";
+    $("m-test").textContent = data.testing_size || "—";
+    $("m-note").textContent = data.dataset_note || "";
+    $("m-acc").textContent = data.accuracy != null ? (data.accuracy * 100).toFixed(2) + "%" : "—";
+    $("m-prec").textContent = data.precision != null ? (data.precision * 100).toFixed(2) + "%" : "—";
+    $("m-rec").textContent = data.recall != null ? (data.recall * 100).toFixed(2) + "%" : "—";
+    $("m-f1").textContent = data.f1_score != null ? (data.f1_score * 100).toFixed(2) + "%" : "—";
+    $("m-auc").textContent = data.roc_auc != null ? (data.roc_auc * 100).toFixed(2) + "%" : "—";
+
+    const cm = data.confusion_matrix;
+    if (cm && cm.length === 2) {
+      $("cm-tn").textContent = cm[0][0];
+      $("cm-fp").textContent = cm[0][1];
+      $("cm-fn").textContent = cm[1][0];
+      $("cm-tp").textContent = cm[1][1];
+    }
+
+    const tbody = $("m-comparison");
+    tbody.innerHTML = "";
+    (data.comparison || []).forEach((m) => {
+      const tr = document.createElement("tr");
+      tr.className = "border-b border-slate-800";
+      tr.innerHTML = `
+        <td class="py-3 text-slate-200">${m.model_name}</td>
+        <td class="py-3 text-slate-300">${(m.accuracy * 100).toFixed(2)}%</td>
+        <td class="py-3 text-slate-300">${(m.precision * 100).toFixed(2)}%</td>
+        <td class="py-3 text-slate-300">${(m.recall * 100).toFixed(2)}%</td>
+        <td class="py-3 text-slate-300">${(m.f1_score * 100).toFixed(2)}%</td>
+        <td class="py-3 text-slate-300">${m.roc_auc != null ? (m.roc_auc * 100).toFixed(2) + "%" : "—"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error(err);
+    $("alert-box").className = "alert alert-error";
+    $("alert-box").textContent = "Unable to load model performance. Train the model first: POST /api/train (admin).";
+    $("alert-box").classList.remove("hidden");
+  }
+});
+</script>
+</body>
+</html>

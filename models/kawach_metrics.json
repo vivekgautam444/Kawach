@@ -1,0 +1,81 @@
+{
+  "selected_model": "Logistic Regression",
+  "dataset_note": "Evaluation results are based on the synthetic demonstration dataset kawach_upi_transactions_dataset.csv (approx. 5,000 synthetic UPI transaction records). They do not represent actual bank-level fraud detection performance.",
+  "dataset_rows": 5000,
+  "training_size": 4000,
+  "testing_size": 1000,
+  "comparison": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.687,
+      "precision": 0.2101,
+      "recall": 0.6068,
+      "f1_score": 0.3121,
+      "roc_auc": 0.694,
+      "confusion_matrix": [
+        [
+          616,
+          267
+        ],
+        [
+          46,
+          71
+        ]
+      ]
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.852,
+      "precision": 0.254,
+      "recall": 0.1368,
+      "f1_score": 0.1778,
+      "roc_auc": 0.6514,
+      "confusion_matrix": [
+        [
+          836,
+          47
+        ],
+        [
+          101,
+          16
+        ]
+      ]
+    },
+    {
+      "model_name": "Decision Tree",
+      "accuracy": 0.796,
+      "precision": 0.1009,
+      "recall": 0.094,
+      "f1_score": 0.0973,
+      "roc_auc": 0.4915,
+      "confusion_matrix": [
+        [
+          785,
+          98
+        ],
+        [
+          106,
+          11
+        ]
+      ]
+    }
+  ],
+  "best": {
+    "model_name": "Logistic Regression",
+    "accuracy": 0.687,
+    "precision": 0.2101,
+    "recall": 0.6068,
+    "f1_score": 0.3121,
+    "roc_auc": 0.694,
+    "confusion_matrix": [
+      [
+        616,
+        267
+      ],
+      [
+        46,
+        71
+      ]
+    ]
+  }
+}

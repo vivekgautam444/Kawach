@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | KAWACH</title>
+<meta name="description" content="KAWACH fraud detection dashboard — live statistics, risk distribution and recent suspicious activity.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<style>
+  body { font-family: "Inter", system-ui, sans-serif; }
+</style>
+</head>
+<body class="text-slate-200 bg-slate-950 antialiased">
+
+<button id="mobile-toggle" class="mobile-toggle" aria-label="Open menu"><i class="fa-bars"></i></button>
+<div class="overlay" id="overlay"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">K</div>
+    <div class="brand-text">KAWACH</div>
+  </div>
+  <ul class="nav">
+    <li><a href="dashboard.html"><i class="fa-chart-pie nav-icon"></i> Dashboard</a></li>
+    <li><a href="analysis.html"><i class="fa-magnifying-glass nav-icon"></i> Transaction Analysis</a></li>
+    <li><a href="history.html"><i class="fa-history nav-icon"></i> Transaction History</a></li>
+    <li><a href="analytics.html"><i class="fa-layer-group nav-icon"></i> Analytics</a></li>
+    <li><a href="model.html"><i class="fa-microchip nav-icon"></i> Model Performance</a></li>
+    <li><a href="index.html#security"><i class="fa-shield nav-icon"></i> Security Awareness</a></li>
+  </ul>
+</div>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Real-time overview of analysed UPI transactions and fraud risk.</p>
+  </div>
+
+  <div id="alert-box" class="hidden"></div>
+
+  <!-- Stat cards -->
+  <div class="stat-grid" id="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total analysed</div>
+      <div class="stat-value text-blue-400" id="stat-total">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Normal transactions</div>
+      <div class="stat-value text-green-400" id="stat-normal">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Potentially fraudulent</div>
+      <div class="stat-value text-red-400" id="stat-suspicious">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">High risk</div>
+      <div class="stat-value text-red-500" id="stat-high">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Medium risk</div>
+      <div class="stat-value text-amber-400" id="stat-medium">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Low risk</div>
+      <div class="stat-value text-green-400" id="stat-low">—</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+    <!-- Recent suspicious activity -->
+    <div class="card">
+      <div class="flex items-center justify-between mb-8">
+        <div class="card-title">Recent suspicious activity</div>
+        <a href="history.html" class="text-xs text-blue-400 font-bold hover:underline">View all &rarr;</a>
+      </div>
+      <div class="table-wrap" style="max-height:420px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%">Transaction ID</th>
+              <th style="width:14%">Amount</th>
+              <th style="width:14%">UPI flow</th>
+              <th style="width:16%">Risk</th>
+              <th style="width:18%">Date / time</th>
+              <th style="width:16%">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recent-suspicious"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Risk distribution + activity charts -->
+    <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="card">
+        <div class="card-title">Risk level distribution</div>
+        <div class="chart-container">
+          <canvas id="riskChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Transactions by hour</div>
+        <div class="chart-container">
+          <canvas id="hourChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-8 text-xs text-slate-500 text-center">Statistics are calculated from actual stored application records, not hardcoded values.</p>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.local
+*.secret
+
+# SQLite / local database (may contain transaction records)
+*.db
+*.sqlite
+*.sqlite3
+
+# Joblib / model binaries (regenerate via backend/train_model.py)
+# NOTE: uncomment the next line if you prefer not to commit model binaries
+# models/*.joblib
+# models/*.json
+
+# Generated reports
+reports/*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transaction Analysis | KAWACH</title>
+<meta name="description" content="Submit a UPI transaction for ML-based fraud risk analysis.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { font-family: "Inter", system-ui, sans-serif; }
+  .meter-circle { transition: stroke-dashoffset 1s ease; }
+</style>
+</head>
+<body class="text-slate-200 bg-slate-950 antialiased">
+
+<button id="mobile-toggle" class="mobile-toggle" aria-label="Open menu"><i class="fa-bars"></i></button>
+<div class="overlay" id="overlay"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">K</div>
+    <div class="brand-text">KAWACH</div>
+  </div>
+  <ul class="nav">
+    <li><a href="dashboard.html"><i class="fa-chart-pie nav-icon"></i> Dashboard</a></li>
+    <li><a href="analysis.html" class="active"><i class="fa-magnifying-glass nav-icon"></i> Transaction Analysis</a></li>
+    <li><a href="history.html"><i class="fa-history nav-icon"></i> Transaction History</a></li>
+    <li><a href="analytics.html"><i class="fa-layer-group nav-icon"></i> Analytics</a></li>
+    <li><a href="model.html"><i class="fa-microchip nav-icon"></i> Model Performance</a></li>
+    <li><a href="index.html#security"><i class="fa-shield nav-icon"></i> Security Awareness</a></li>
+  </ul>
+</div>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Transaction Analysis</h1>
+    <p>Enter UPI transaction details to receive an ML-based fraud risk score and explanation.</p>
+  </div>
+
+  <div id="alert-box" class="hidden"></div>
+
+  <!-- Analysis form -->
+  <div class="card max-w-3xl">
+    <div class="card-title">Analyse a UPI transaction</div>
+    <form id="analysis-form" class="form-grid">
+      <div class="field">
+        <label>Transaction amount (₹)</label>
+        <input type="number" name="amount" id="amount" step="0.01" min="0" placeholder="e.g. 25000" required>
+        <div class="field-note">Amount of the UPI transaction in Indian Rupees.</div>
+      </div>
+      <div class="field">
+        <label>Transaction hour (0–23)</label>
+        <input type="number" name="hour" id="hour" min="0" max="23" placeholder="e.g. 2" required>
+        <div class="field-note">Hour of day when the transaction was initiated.</div>
+      </div>
+      <div class="field">
+        <label>New payee?</label>
+        <select name="new_payee" id="new_payee" required>
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+        <div class="field-note">Is this a new beneficiary for the user?</div>
+      </div>
+      <div class="field">
+        <label>New device?</label>
+        <select name="new_device" id="new_device" required>
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+        <div class="field-note">Is the transaction from a previously unseen device?</div>
+      </div>
+      <div class="field">
+        <label>Transactions in last 10 minutes</label>
+        <input type="number" name="transactions_last_10min" id="transactions_last_10min" min="0" placeholder="e.g. 7" required>
+        <div class="field-note">Number of transactions by this user in the last 10 minutes.</div>
+      </div>
+      <div class="field">
+        <label>User's average transaction amount (₹)</label>
+        <input type="number" name="user_avg_amount" id="user_avg_amount" step="0.01" min="0" placeholder="e.g. 1000" required>
+        <div class="field-note">User's historical average UPI transaction amount.</div>
+      </div>
+      <div class="field">
+        <label>Location mismatch?</label>
+        <select name="location_mismatch" id="location_mismatch" required>
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+        <div class="field-note">Does the transaction location differ from the user's usual location?</div>
+      </div>
+      <div class="field">
+        <label>Account age (days)</label>
+        <input type="number" name="account_age_days" id="account_age_days" min="0" placeholder="e.g. 10" required>
+        <div class="field-note">Age of the user's bank/UPI account in days.</div>
+      </div>
+      <div class="field">
+        <label>UPI transaction type</label>
+        <select name="upi_flow" id="upi_flow" required>
+          <option value="P2P">P2P (Person-to-Person)</option>
+          <option value="QR">QR (Merchant QR scan)</option>
+          <option value="COLLECT">COLLECT (Money request)</option>
+        </select>
+        <div class="field-note">Type of UPI transaction initiated.</div>
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-end;">
+        <button type="submit" id="analyse-btn" class="btn-primary flex-1">
+          <span id="btn-text">Analyze Transaction</span>
+          <span id="btn-spinner" class="ml-2 hidden"><div class="spinner" style="width:16px;height:16px;border-width:2px;"></div></span>
+        </button>
+        <button type="button" class="btn-outline" onclick="KAWACH_APP.resetForm()">Reset</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Result panel (hidden by default) -->
+  <div id="result-panel" class="hidden max-w-3xl mt-12">
+    <div class="card">
+      <div class="flex items-center justify-between mb-6">
+        <div class="card-title">Fraud detection result</div>
+        <div class="flex gap-3">
+          <button class="btn-outline btn-sm" onclick="KAWACH_APP.downloadPDF()">Download PDF report</button>
+          <button class="btn-outline btn-sm" onclick="KAWACH_APP.goToHistory()">View in history</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="p-4 rounded-xl border border-slate-700 bg-slate-900/50">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Transaction ID</div>
+          <div class="font-mono font-bold text-cyan-400" id="res-txn-id">—</div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-700 bg-slate-900/50">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Amount</div>
+          <div class="font-bold text-xl" id="res-amount">—</div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-700 bg-slate-900/50">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Prediction</div>
+          <div class="font-bold text-sm" id="res-prediction">—</div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-700 bg-slate-900/50">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Fraud probability</div>
+          <div class="font-mono font-bold text-2xl" id="res-prob">—</div>
+        </div>
+      </div>
+
+      <!-- Risk meter -->
+      <div class="flex flex-col lg:flex-row gap-8 items-start">
+        <div class="flex-1 max-w-[300px]">
+          <div class="meter-wrap">
+            <div class="meter">
+              <svg width="170" height="170" viewBox="0 0 170 170">
+                <circle class="meter-bg" cx="85" cy="85" r="70"></circle>
+                <circle id="meter-progress" class="meter-circle" cx="85" cy="85" r="70"
+                  style="stroke:#22c55e;stroke-dasharray:440;stroke-dashoffset:440;"></circle>
+              </svg>
+              <div class="meter-text">
+                <div class="meter-value" id="res-risk-pct">—</div>
+                <div class="meter-sub" id="res-risk-label">Risk level</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1">
+          <div class="mb-6">
+            <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">Risk factors &amp; indicators</h3>
+            <ul class="reason-list" id="res-indicators"></ul>
+          </div>
+          <div class="mb-6">
+            <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">Model explanation</h3>
+            <div class="text-sm text-slate-300 leading-relaxed" id="res-explanation">
+              The model evaluated the transaction features against patterns learned from training data.
+            </div>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">Security recommendation</h3>
+            <div class="p-4 rounded-xl border border-slate-700 bg-slate-900/60 text-sm text-slate-200 leading-relaxed" id="res-recommendation"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 p-4 rounded-xl border border-slate-700 bg-slate-900/50 text-xs text-slate-400">
+        <i class="fa-info-circle mr-2"></i>
+        Estimated risk score based on a model trained on synthetic demonstration data. Not a guarantee of real-world fraud.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script src="js/analysis.js"></script>
+</body>
+</html>
